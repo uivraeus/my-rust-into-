@@ -1,0 +1,2 @@
+Rust makes systems programming approachable.
+Rust makes ownership explicit!
