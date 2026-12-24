@@ -49,6 +49,23 @@ the devcontainer image tag can move, but rustup selects the pinned version in
 this directory. A first build needs access to crates.io unless dependencies are
 already cached.
 
+## Example targets
+
+Cargo automatically discovers the Rust files in [`examples/`](../examples/).
+Each is a separate executable target with its own `main`:
+
+```bash
+cargo run --example 01_basics  # run examples/01_basics.rs
+cargo check --examples         # check all example targets
+```
+
+Examples belong to the same package and use its `Cargo.toml` and `Cargo.lock`.
+They can use both `[dependencies]` and `[dev-dependencies]`, and the package's
+public library API via `word_lab::...`. Each example is a separate crate, so
+it cannot access private library items or items in the main binary directly.
+`cargo test` compiles examples by default, helping catch outdated examples, but
+does not normally run their `main` functions.
+
 ## Exercises
 
 1. Run the commands above. Locate the built executable and run
