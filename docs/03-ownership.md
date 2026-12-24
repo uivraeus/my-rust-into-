@@ -81,8 +81,18 @@ These indexes count elements, not bytes.
 
 ## Lifetimes
 
-Most lifetimes are inferred. Explicit lifetime parameters describe relationships
-between references; they don't extend the lifetime of an input:
+Most lifetimes are inferred. For example, with one input reference, Rust can
+infer that the returned reference is tied to that input:
+
+```rust
+fn first(left: &str) -> &str {
+    left
+}
+```
+
+This inference is called *lifetime elision*. With multiple input references,
+Rust cannot generally infer which one the output borrows from. An explicit
+lifetime parameter spells out the relationship:
 
 ```rust
 fn first<'a>(left: &'a str, _right: &str) -> &'a str {
@@ -90,8 +100,17 @@ fn first<'a>(left: &'a str, _right: &str) -> &'a str {
 }
 ```
 
-The result cannot outlive `left`. Think of this as a contract checked at
-compile time, not an allocation or a runtime lifetime counter.
+- `<'a>` declares a lifetime parameter, pronounced "tick a". The name is
+  arbitrary: `'text` would work as well.
+- `left: &'a str` says `left` is a string reference valid for at least `'a`.
+- `-> &'a str` ties the returned reference to that same lifetime. It cannot
+  remain usable after the text borrowed by `left` stops being valid.
+- `_right` is the parameter's **name**. A leading underscore suppresses the
+  unused-variable warning; it has nothing to do with lifetimes. Its reference
+  has a separate, inferred lifetime, not the one tied to the return value.
+
+The annotation describes a contract checked at compile time. It does not extend
+the lifetime of the input, allocate memory, or introduce a runtime counter.
 
 ## Exercises
 
