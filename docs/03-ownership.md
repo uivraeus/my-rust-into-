@@ -35,12 +35,51 @@ use `Option<&T>` to represent an optional reference. Interior-mutability types
 have additional rules; `&T` should not be read as a promise of universal deep
 immutability.
 
-## Slices and lifetimes
+## Slices: borrowing a view
 
-`&str` and `&[T]` borrow a view into a string or sequence. Prefer `&str` for a
-function that only reads text, because callers can pass string literals and
-borrowed `String`s. Slicing strings uses byte offsets, and invalid UTF-8
-boundaries panic; avoid arbitrary numeric string slices.
+`&str` is a borrowed view of UTF-8 text. A function that only reads text can
+accept `&str` instead of taking ownership of a `String`:
+
+```rust
+fn greet(name: &str) {
+    println!("Hello, {name}!");
+}
+
+let owned = String::from("Ada");
+greet("Grace"); // a string literal is already an &str
+greet(&owned);  // borrow the String as an &str
+println!("{owned}"); // still usable
+```
+
+Contrast that with `fn greet(name: String)`: calling `greet(owned)` moves the
+`String`, so the caller cannot use `owned` afterward. `greet("Grace")` would
+not compile because the literal is an `&str`, not a `String`. The caller could
+clone `owned` or create a `String` from the literal, but that is unnecessary
+allocation just to read the text. Taking `String` is appropriate when the
+function needs ownership, for example to store the text independently.
+
+A slice can also refer to part of a string without copying:
+
+```rust
+let text = "éclair";
+let first = &text[0..2]; // "é" occupies bytes 0 and 1
+assert_eq!(first, "é");
+// &text[0..1] would panic: byte 1 is inside the UTF-8 encoding of "é".
+assert_eq!(text.get(0..1), None); // checked access instead of a panic
+```
+
+String slice ranges use **byte offsets**, not character positions. The range
+must be in bounds and both ends must be UTF-8 character boundaries. Numeric
+byte ranges are fine when those conditions are known, but don't treat arbitrary
+character positions as byte offsets. Use `chars()` to iterate over Unicode
+scalar values; user-perceived characters (graphemes) can span multiple scalar
+values and may need a dedicated crate.
+
+Similarly, `&[T]` borrows a view of elements in an array or vector:
+`&numbers[1..3]` views elements at indexes 1 and 2 without copying them.
+These indexes count elements, not bytes.
+
+## Lifetimes
 
 Most lifetimes are inferred. Explicit lifetime parameters describe relationships
 between references; they don't extend the lifetime of an input:
