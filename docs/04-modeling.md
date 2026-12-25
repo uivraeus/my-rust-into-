@@ -11,6 +11,11 @@ consume the receiver. An associated function such as `String::from` has no
 receiver. `#[derive(Debug)]` implements a debugging representation so a value
 can be printed with `{:?}`.
 
+> **Syntax note:** `#[...]` is a Rust *attribute*, attached to the item that
+> follows it. `derive` asks the compiler to generate trait implementations;
+> `Debug` is the trait here. Other attributes use the same syntax, such as
+> `#[test]` for a test function and `#[cfg(test)]` for test-only code.
+
 Rust enums are **sum types**, not just named integer constants: each variant
 can have different associated data. `State::Todo` and
 `State::Done { minutes: 5 }` represent mutually exclusive cases. `match` must
@@ -18,9 +23,43 @@ be exhaustive and destructures variants. Matching `&task.state` borrows instead
 of moving the state out of a borrowed task.
 
 `Option<T>` is the standard optional value: `Some(value)` or `None`. It makes
-absence explicit instead of relying on null. Use `match` for all cases, or
-`if let` for one interesting pattern. `Result<T, E>` similarly represents
+absence explicit instead of relying on null. `Result<T, E>` similarly represents
 success or failure and is covered in [lesson 6](06-errors-application.md).
+
+## Matching one pattern with `if let`
+
+In the example, `tasks.first()` returns an `Option<&Task>`: `Some` containing
+a reference to the first task, or `None` if the collection is empty.
+
+```rust
+let first = tasks.first();
+if let Some(task) = first {
+    println!("First: {}", task.title);
+}
+```
+
+Read this as: **if `first` matches `Some(task)`, bind the contained reference
+to `task` and run the block**. If it is `None`, the block is skipped. The
+binding `task` is available inside the block.
+
+The `let` introduces a binding just as in `let name = value`, but `Some(task)`
+is a pattern that might not match. This is special conditional syntax, not an
+assignment converted to a boolean. Here it is shorthand for a `match`:
+
+```rust
+match first {
+    Some(task) => {
+        println!("First: {}", task.title);
+    }
+    None => {}
+}
+```
+
+Use `match` when you want to handle multiple cases explicitly; use `if let`
+when one pattern is the focus. An optional `else` block can handle a mismatch.
+You can test `first.is_some()` or `first.is_none()` if you only need a
+boolean, but that doesn't extract the value: `first` remains an `Option`.
+`if let` both checks the variant and gives you its contents.
 
 ## Modules and visibility
 
