@@ -23,9 +23,20 @@ uncoordinated shared state and fixed temporary paths.
    module. `#[test]` marks each test; `assert!`, `assert_eq!` and `assert_ne!`
    fail by panicking. Tests can also return `Result` and use `?`.
 2. **Integration tests** in [`tests/cli.rs`](../tests/cli.rs) are separate
-   crates. They invoke the compiled binary and verify its JSON and error
-   behavior. `env!("CARGO_BIN_EXE_word-lab")` is provided by Cargo when building
-   this integration test; it avoids guessing the executable's path.
+   crates. Cargo recognizes this file as an integration-test target because it
+   is directly under the conventional `tests/` directory; the target name is
+   `cli`, so `cargo test --test cli` selects it. No `[[test]]` entry is needed
+   in `Cargo.toml` for this standard layout (you can add one to configure a
+   target explicitly).
+
+   This test invokes the compiled binary and verifies its JSON and error
+   behavior. When Cargo builds an integration-test target, it also builds the
+   package's binary target and provides its path as
+   `CARGO_BIN_EXE_word-lab`. The `env!` macro embeds that path in the test at
+   compile time, so `Command` runs the correct executable without hard-coding
+   where Cargo put it. It is Cargo's choice to build the binary for the
+   integration test—not the `env!` macro's use—that ensures the executable is
+   available.
 3. **Doc tests** are Rust code blocks in `///` API documentation. The example
    on `analyze` compiles and runs under `cargo test --doc`, helping keep the
    public example accurate. Ordinary Markdown lessons are not doc-tested.
