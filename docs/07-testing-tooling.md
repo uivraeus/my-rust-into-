@@ -66,8 +66,10 @@ panics; it is not a substitute for handling a normal `Result` error.
 
 1. Add a unit test for `"one, ONE two"` and assert total and per-word counts.
    Run it by name, then run all tests.
-2. Add an integration test for an empty argument list if you haven't read the
-   existing one yet. Prefer extending it over duplicating the same behavior.
+2. In `rejects_missing_and_extra_arguments`, trace what happens for `vec![]`.
+   This passes **no command-line arguments** (it is not an empty input file).
+   Run `cargo test --test cli rejects_missing_and_extra_arguments` and explain
+   why the program prints its usage message and exits unsuccessfully.
 3. Break the `analyze` doc example, run `cargo test --doc`, then restore it.
    Finish with formatting, Clippy and the full test suite above.
 
