@@ -34,7 +34,7 @@ fn main() {
     ];
     for task in &tasks {
         if task.is_done() {
-            print!("✅ ");            
+            print!("✅ ");
         } else {
             print!("🕒 ");
         }

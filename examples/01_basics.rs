@@ -10,7 +10,11 @@ fn main() {
 
     let numbers = [1, 2, 3];
     for number in numbers {
-        println!("{number} squared is {} and cube is {}", square(number), cube(number));
+        println!(
+            "{number} squared is {} and cube is {}",
+            square(number),
+            cube(number)
+        );
     }
 }
 
@@ -21,4 +25,3 @@ fn square(value: i32) -> i32 {
 fn cube(value: i32) -> i32 {
     value * value * value
 }
-

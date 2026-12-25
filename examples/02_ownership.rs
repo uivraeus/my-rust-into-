@@ -27,5 +27,5 @@ fn main() {
 
     let vector_numbers = vec![1, 2, 3, 4, 5];
     let total_vector = sum_all(&vector_numbers);
-    println!("Sum of vector {vector_numbers:?}: {total_vector}");  
+    println!("Sum of vector {vector_numbers:?}: {total_vector}");
 }

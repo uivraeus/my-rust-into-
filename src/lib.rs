@@ -35,7 +35,7 @@ pub fn analyze(text: &str) -> Report {
     Report {
         total_words,
         unique_words: counts.len(),
-        counts,        
+        counts,
     }
 }
 
@@ -51,6 +51,15 @@ mod tests {
         assert_eq!(report.counts.get("rust"), Some(&2));
         assert_eq!(report.counts.get("c"), Some(&1));
         assert_eq!(report.counts.get("can't"), Some(&1));
+    }
+
+    #[test]
+    fn exercise_extra_unit_test() {
+        let report = analyze("one, ONE two");
+        assert_eq!(report.total_words, 3);
+        assert_eq!(report.unique_words, 2);
+        assert_eq!(report.counts.get("one"), Some(&2));
+        assert_eq!(report.counts.get("two"), Some(&1));
     }
 
     #[test]
