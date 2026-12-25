@@ -9,6 +9,7 @@ fn reports_word_frequencies_as_json() {
     assert!(output.status.success());
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).expect("valid JSON");
     assert_eq!(report["total_words"], 9);
+    assert_eq!(report["unique_words"], 7);
     assert_eq!(report["counts"]["rust"], 2);
 }
 

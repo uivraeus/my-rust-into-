@@ -6,6 +6,7 @@ use serde::Serialize;
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct Report {
     pub total_words: usize,
+    pub unique_words: usize,
     pub counts: BTreeMap<String, usize>,
 }
 
@@ -33,7 +34,8 @@ pub fn analyze(text: &str) -> Report {
 
     Report {
         total_words,
-        counts,
+        unique_words: counts.len(),
+        counts,        
     }
 }
 
@@ -45,6 +47,7 @@ mod tests {
     fn counts_words_case_insensitively_and_trims_edges() {
         let report = analyze("Rust, rust! C++ can't");
         assert_eq!(report.total_words, 4);
+        assert_eq!(report.unique_words, 3);
         assert_eq!(report.counts.get("rust"), Some(&2));
         assert_eq!(report.counts.get("c"), Some(&1));
         assert_eq!(report.counts.get("can't"), Some(&1));
