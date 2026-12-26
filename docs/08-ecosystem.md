@@ -40,6 +40,13 @@ assert_eq!(sum, 10);
   to stop with a clear message on panic. In a real application, decide how to
   report or recover from a failed worker.
 
+> **About `expect`:** Read `.expect("message")` as “give me the success value,
+> otherwise panic with this message.” For a `Result`, it extracts `Ok(value)`
+> or panics on `Err`; for an `Option`, it extracts `Some(value)` or panics on
+> `None`. The message is shown when the expectation *fails*. `expect` does not
+> catch panics itself: here, `join()` turns a worker panic into `Err`, and
+> `expect` then panics in the calling thread.
+
 The worker owns the vector; it doesn't need a mutex. Here `sum::<i32>()`
 specifies the result type so Rust knows which type to sum into. A thread can
 return a result through `join()`, but `join()` only gives it to you once the
