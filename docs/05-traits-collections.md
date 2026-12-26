@@ -35,6 +35,82 @@ operate on many types, and trait bounds state what those types must support**.
 You may also see `fn show(value: impl Display)`, which is shorthand for a
 generic parameter with that bound in this argument position.
 
+### Defining a trait: Rust's interface-like mechanism
+
+Traits also fill much of the role of interfaces in C# or Go: you can define
+the behavior a type must provide, then write code against that behavior
+instead of a particular type.
+
+```rust
+trait Greet {
+    fn greet(&self) -> String;
+}
+
+struct Person {
+    name: String,
+}
+
+impl Greet for Person {
+    fn greet(&self) -> String {
+        format!("Hello, {}!", self.name)
+    }
+}
+
+fn welcome<T: Greet>(value: &T) {
+    println!("{}", value.greet());
+}
+
+let person = Person { name: "Ada".into() };
+welcome(&person); // Hello, Ada!
+```
+
+`trait Greet` declares a required method; `impl Greet for Person` supplies
+its implementation for `Person`. Contrast `impl Person { ... }` from lesson 4,
+which defines methods directly on the type rather than implementing a trait.
+`welcome` accepts a borrowed value of any concrete type implementing `Greet`.
+Unlike Go's implicit interface satisfaction, this trait implementation is
+explicit. Traits can also provide default method implementations.
+
+### Static and dynamic dispatch
+
+The generic `welcome<T: Greet>` uses **static dispatch**: at each call the
+compiler knows the concrete type. Rust normally specializes generic code for
+the concrete types used; this is called *monomorphization*.
+
+If the concrete type needs to vary at runtime, a *trait object* provides
+interface-like dynamic dispatch. Using the `Greet` and `Person` definitions
+above:
+
+```rust
+struct Robot;
+
+impl Greet for Robot {
+    fn greet(&self) -> String {
+        "Beep!".into()
+    }
+}
+
+fn welcome_dynamic(value: &dyn Greet) {
+    println!("{}", value.greet());
+}
+
+let person = Person { name: "Ada".into() };
+let robot = Robot;
+let greeters: Vec<&dyn Greet> = vec![&person, &robot];
+for greeter in greeters {
+    welcome_dynamic(greeter); // Hello, Ada! then Beep!
+}
+```
+
+`&dyn Greet` is a borrowed trait object: the vector holds references to
+different concrete types, and the appropriate `greet` implementation is
+selected at runtime. It does not own the referenced values; an owned trait
+object can use `Box<dyn Greet>` instead. Not every trait supports trait
+objects: for example, methods that return `Self` without an appropriate
+restriction cannot be called through `dyn Trait`. See the
+[trait-object rules](https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility)
+when you encounter that constraint.
+
 Traits also explain method calls such as `.into()`. In
 [`03_types.rs`](../examples/03_types.rs), `"Learn borrowing".into()` converts
 a string slice into the `String` required by the `title` field. `.into()` is
@@ -54,12 +130,6 @@ Other commonly seen traits include:
 Deriving a trait is appropriate when its standard behavior matches the meaning
 of your type. For example, a struct can derive `Debug` for convenient
 diagnostics. Not every trait can be derived or is appropriate for every type.
-
-Generics are normally compiled using **monomorphization**: the compiler
-generates code for the concrete types used. Later, when you need one value to
-hold different implementing types at runtime, Rust also has trait objects such
-as `&dyn Display`. That is a more advanced alternative with dynamic dispatch;
-the generic `T: Display` form is the common starting point.
 
 ## Collections
 
