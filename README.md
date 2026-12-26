@@ -1,7 +1,9 @@
 # Rust fundamentals lab
 
-An interactive introduction for programmers who already know other languages.
-Read the lessons in order, run the examples, and do the exercises. The lab favors
+An interactive introduction for me when learning about Rust, given I was already
+familiar with other languages.
+
+Take the lessons in order, run the examples, and do the exercises. The lab favors
 stable, idiomatic Rust over exhaustive coverage. It uses **Rust 1.100.0 and the
 2024 edition**, appropriate for December 2026; later stable Rust versions can
 also run the code, but the repository pins this toolchain for reproducibility.
@@ -23,8 +25,10 @@ cargo test
 ```
 
 The application prints a JSON report with `total_words: 9` and `"rust": 2`.
-Commands in the lessons assume the repository root. You can experiment freely
-in the examples; use Git to inspect your changes.
+Commands in the lessons assume the repository root.
+
+You can experiment freely in the examples and use Git to track your changes on
+on a separate branch.
 
 ## Learning path
 
